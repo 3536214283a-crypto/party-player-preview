@@ -1,0 +1,73 @@
+/* ============================================================
+   tablet-upgrade.css · 平板横屏适配（v4.4）
+   平板横屏：以 1920 桌面稿为基准整体等比缩放
+   （js/app.js 的 applyZoom() 在 html.tablet-landscape 下 zoom = 宽/1920）。
+   桌面稿里有 64 条用 clamp(vw / vh / vmax) 写的尺寸：在 body zoom 后
+   clamp 中间值会提前卡到小值（1920 取上限、窄宽取中值），且非 16:9
+   视口的 vh 会失真。这里把它们在 1920×1080 下的实际像素值固定下来，
+   保证平板横屏看到的就是桌面版的等比缩小。
+   ============================================================ */
+
+/* ---------- 背景光束 / 光斑（1920 桌面实际像素） ---------- */
+html.tablet-landscape .main-rays {
+  width: 3072px;
+  height: 3072px;
+  margin: -1536px 0 0 -1536px;
+}
+html.tablet-landscape .om-bg-beams {
+  width: 2880px;
+  height: 2880px;
+  margin-left: -1440px;
+}
+html.tablet-landscape .om-bg-spot {
+  width: 883.2px;
+  height: 883.2px;
+}
+html.tablet-landscape .om-bg-spot1 { left: -153.6px; }
+html.tablet-landscape .om-bg-spot2 { right: -192px; }
+html.tablet-landscape .om-bg-spot3 { bottom: -422.4px; }
+
+/* ---------- 背景大年份 ---------- */
+html.tablet-landscape .wall-year { gap: 22px; }
+html.tablet-landscape .wall-year span { font-size: 310px; }
+
+/* ---------- 开幕模式 ---------- */
+html.tablet-landscape .op-title { font-size: 78px; }
+html.tablet-landscape .op-clock { gap: 16px; }
+html.tablet-landscape .op-cell { min-width: 112px; }
+html.tablet-landscape .op-num { font-size: 72px; }
+html.tablet-landscape .oc-title { font-size: 92px; }
+
+/* ---------- 小品模式海报 ---------- */
+html.tablet-landscape .poster-year { font-size: 15px; }
+html.tablet-landscape .poster-title { font-size: 74px; }
+html.tablet-landscape .poster-title.single { font-size: 54px; }
+html.tablet-landscape .poster-sub { font-size: 20px; }
+html.tablet-landscape .poster-icons { gap: 26px; font-size: 34px; }
+html.tablet-landscape .poster-shows { font-size: 13px; }
+html.tablet-landscape .poster-foot { font-size: 12px; }
+/* 节目单隐藏（海报拉宽）时的桌面尺寸 */
+html.tablet-landscape body.playlist-hidden:not(.sketch-fs) .sketch-stage .poster-title { font-size: 92px; }
+html.tablet-landscape body.playlist-hidden:not(.sketch-fs) .sketch-stage .poster-sub { font-size: 24px; }
+html.tablet-landscape body.playlist-hidden:not(.sketch-fs) .sketch-stage .poster-icons { gap: 34px; font-size: 42px; }
+html.tablet-landscape body.playlist-hidden:not(.sketch-fs) .sketch-stage .poster-shows { font-size: 15px; }
+
+/* ---------- 其他模式（2027 幸运抽奖之夜） ---------- */
+html.tablet-landscape .om-year .om-yd { font-size: 420px; }
+html.tablet-landscape .om-title-txt h2 { font-size: 30px; }
+html.tablet-landscape .om-wheel-halo { width: 520px; }
+html.tablet-landscape .om-wheel-speed { width: 540px; }
+html.tablet-landscape .om-wheel-stage { width: 500px; }
+html.tablet-landscape .om-result-name { font-size: 58px; }
+html.tablet-landscape body.wheel-hidden .om-result-name { font-size: 92px; }
+
+/* ---------- 道别模式 / 音乐视频字幕 ---------- */
+html.tablet-landscape .fw-title { gap: 22px; font-size: 108px; }
+html.tablet-landscape .video-subtitle { font-size: 24px; }
+
+/* ---------- 播放器「打开 MP3 / 打开 MP4 / 背景乐」一行不换行 ----------
+   桌面稿这行正好占满 .deck 宽度（334px）；缩放下文字宽度会多出约 1px，
+   flex-wrap 会把「背景乐」挤到第二行，整个 .deck 居中后播放器上移 24px。
+   平板下收紧间距与按钮内边距并禁止换行，保证和 1920 桌面同排。 */
+html.tablet-landscape .open-row { flex-wrap: nowrap; gap: 8px; }
+html.tablet-landscape .open-row .open-btn { padding: 9px 15px; }

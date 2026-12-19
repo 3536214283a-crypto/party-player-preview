@@ -1,0 +1,437 @@
+/* ============ v4.0 播放器 / 歌词细化（player-upgrade.css） ============ */
+/* 只叠加视觉层：不改变原有布局、尺寸与 3D 倾斜 */
+
+/* 动态配色：紫 → 玫红 → 青 轮转，JS 每 250ms 刷新；--pp-pulse 随节拍跳动 */
+:root {
+  --pp-h1: 268;
+  --pp-h2: 326;
+  --pp-h3: 190;
+  --pp-pulse: 0;
+}
+
+/* ---------- 舞台氛围 ---------- */
+body[data-mode="music"] .music-stage::before {
+  content: "";
+  position: absolute;
+  left: 8%; right: 38%; top: 10%; bottom: 12%;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 50% at 26% 42%, hsla(var(--pp-h1), 100%, 66%, calc(.16 + var(--pp-pulse) * .1)), transparent 70%),
+    radial-gradient(40% 44% at 74% 56%, hsla(var(--pp-h3), 100%, 62%, calc(.12 + var(--pp-pulse) * .08)), transparent 72%);
+  filter: blur(6px);
+  animation: ppStageBreathe 9s ease-in-out infinite;
+}
+@keyframes ppStageBreathe {
+  0%, 100% { opacity: .72; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+/* ---------- 唱机面板玻璃光泽 ---------- */
+body[data-mode="music"] .deck::before {
+  background: linear-gradient(105deg, transparent 46%, hsla(var(--pp-h2), 100%, 88%, .15) 58%, hsla(var(--pp-h1), 100%, 74%, .08) 66%, transparent 78%);
+  background-size: 260% 100%;
+  background-position: 62% 0;
+  animation: none;
+  mix-blend-mode: normal;
+}
+@keyframes ppDeckSweep {
+  0%, 18% { background-position: 130% 0; }
+  62%, 100% { background-position: -30% 0; }
+}
+.deck::after {
+  background:
+    linear-gradient(135deg, hsla(var(--pp-h1), 100%, 82%, .14), transparent 28%, transparent 72%, hsla(var(--pp-h2), 100%, 68%, .12)),
+    radial-gradient(90% 40% at 50% 0%, hsla(var(--pp-h3), 100%, 74%, .1), transparent 70%);
+  z-index: 0;
+}
+
+/* ---------- 黑胶唱片 ---------- */
+.disc {
+  box-shadow:
+    0 0 0 2px hsla(var(--pp-h2), 100%, 80%, .3),
+    0 0 0 8px hsla(var(--pp-h1), 100%, 76%, .06),
+    0 18px 52px rgba(0, 0, 0, .55),
+    0 0 52px hsla(var(--pp-h2), 100%, 62%, calc(.22 + var(--pp-pulse) * .18)),
+    inset 0 0 46px rgba(0, 0, 0, .82);
+}
+.disc::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  border: 1px solid hsla(var(--pp-h3), 100%, 78%, .26);
+  box-shadow: inset 0 0 26px hsla(var(--pp-h2), 100%, 66%, .14);
+  pointer-events: none;
+}
+.disc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    conic-gradient(from 30deg, transparent 0 8%, rgba(255, 235, 190, .12) 12%, transparent 18% 58%, rgba(255, 220, 160, .08) 64%, transparent 72% 100%),
+    radial-gradient(circle at 34% 28%, rgba(255, 245, 215, .16), transparent 38%);
+  mix-blend-mode: normal;
+  pointer-events: none;
+  z-index: 3;
+}
+.disc.spinning {
+  animation: spinDisc 9s linear infinite;
+}
+@keyframes ppDiscGlow {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(255, 200, 90, .22), 0 0 0 8px rgba(255, 190, 80, .05), 0 18px 52px rgba(0, 0, 0, .55), 0 0 46px rgba(255, 120, 40, .22), inset 0 0 46px rgba(0, 0, 0, .82); }
+  50% { box-shadow: 0 0 0 2px rgba(255, 224, 140, .42), 0 0 0 12px rgba(255, 190, 80, .06), 0 18px 52px rgba(0, 0, 0, .55), 0 0 72px rgba(255, 150, 50, .42), inset 0 0 46px rgba(0, 0, 0, .82); }
+}
+.disc-label {
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 250, 220, .95) 0 9%, transparent 10%),
+    radial-gradient(circle at 68% 40%, rgba(255, 250, 220, .9) 0 7%, transparent 8%),
+    radial-gradient(circle at 40% 70%, rgba(255, 250, 220, .88) 0 8%, transparent 9%),
+    radial-gradient(circle at 72% 72%, rgba(255, 250, 220, .84) 0 7%, transparent 8%),
+    radial-gradient(circle at 14% 58%, rgba(255, 250, 220, .82) 0 6%, transparent 7%),
+    conic-gradient(from 0deg, #ffe08a, #f6b23a, #ffd67a, #e89a22, #ffe08a),
+    radial-gradient(circle at 50% 50%, #ffd77a 0 54%, #c8102e 55%, #7a0b12 100%);
+  box-shadow: 0 0 0 3px rgba(255, 210, 120, .42), 0 0 32px rgba(255, 90, 60, .55), inset 0 2px 8px rgba(255, 255, 255, .4);
+}
+.disc.spinning .disc-label { animation: ppLabelShine 3.4s ease-in-out infinite; }
+@keyframes ppLabelShine {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.12); }
+}
+.disc.spinning .eq-ring { opacity: .92; filter: none; }
+.deck-ring { animation-duration: 22s; border-color: rgba(255, 190, 70, .22); }
+.deck-needle.down { filter: none; }
+
+/* ---------- 曲目信息 ---------- */
+.track-meta { position: relative; }
+.track-title:not(.idle) {
+  background: linear-gradient(100deg, hsl(var(--pp-h1), 100%, 86%) 0%, #fff 30%, hsl(var(--pp-h2), 100%, 78%) 50%, #fff 70%, hsl(var(--pp-h1), 100%, 86%) 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  text-shadow: none;
+  filter: none;
+}
+body:has(#btnPlay.playing) .track-title:not(.idle) {
+  animation: none;
+}
+@keyframes ppTitleFlow { to { background-position: -220% 0; } }
+.track-sub { letter-spacing: .9px; }
+body:has(#btnPlay.playing) .track-sub { color: rgba(255, 228, 175, .78); }
+
+/* ---------- 进度条：流光 + 呼吸光点 ---------- */
+.progress-wrap { gap: 12px; }
+.progress {
+  height: 6px;
+  background: linear-gradient(90deg, hsla(var(--pp-h1), 100%, 76%, .2), hsla(var(--pp-h2), 100%, 76%, .1));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35);
+  transition: height .2s var(--ease), box-shadow .2s;
+}
+.progress:hover, .progress.dragging {
+  height: 8px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35), 0 0 0 4px rgba(255, 190, 70, .08);
+}
+.progress::before {
+  content: "";
+  position: absolute;
+  inset: -6px -2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, hsla(var(--pp-h1), 100%, 68%, .2), transparent);
+  filter: none;
+  pointer-events: none;
+  z-index: -1;
+}
+.progress-fill {
+  background: linear-gradient(100deg, hsl(var(--pp-h1), 100%, 64%) 0%, hsl(var(--pp-h2), 100%, 72%) 35%, hsl(var(--pp-h3), 100%, 86%) 50%, hsl(var(--pp-h2), 100%, 72%) 65%, hsl(var(--pp-h1), 100%, 64%) 100%);
+  background-size: 220% 100%;
+  box-shadow: 0 0 14px hsla(var(--pp-h2), 100%, 66%, .75), 0 0 4px hsla(var(--pp-h3), 100%, 88%, .6);
+  overflow: hidden;
+  transition: width .12s linear, height .2s var(--ease);
+}
+body:has(#btnPlay.playing) .progress-fill { animation: ppBarFlow 2.4s linear infinite; }
+@keyframes ppBarFlow { to { background-position: -220% 0; } }
+.progress-fill::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 34px;
+  left: -40px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .65), transparent);
+  transform: skewX(-22deg);
+  animation: ppBarSpark 2.8s ease-in-out infinite;
+}
+@keyframes ppBarSpark {
+  0% { left: -40px; opacity: 0; }
+  12% { opacity: 1; }
+  55% { left: 102%; opacity: 0; }
+  100% { left: 102%; opacity: 0; }
+}
+.progress-dot {
+  width: 14px; height: 14px; margin: -7px 0 0 -7px;
+  background: radial-gradient(circle at 35% 32%, #fff, hsl(var(--pp-h2), 100%, 82%) 55%, hsl(var(--pp-h1), 100%, 62%) 100%);
+  box-shadow: 0 0 14px hsla(var(--pp-h2), 100%, 74%, .95), 0 0 30px hsla(var(--pp-h1), 100%, 64%, .6), 0 2px 6px rgba(0, 0, 0, .4);
+}
+.progress-dot::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1px solid hsla(var(--pp-h3), 100%, 80%, .6);
+  opacity: 0;
+}
+body:has(#btnPlay.playing) .progress-dot::after { animation: ppDotPing 1.8s ease-out infinite; }
+@keyframes ppDotPing {
+  0% { transform: scale(.55); opacity: .85; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+.time { letter-spacing: .4px; }
+body:has(#btnPlay.playing) #timeNow { color: #ffe9a8; text-shadow: 0 0 10px rgba(255, 190, 70, .45); }
+
+/* ---------- 控制按钮 ---------- */
+.ctrl:hover { box-shadow: 0 0 18px rgba(255, 170, 40, .34), inset 0 1px 0 rgba(255, 240, 200, .2); }
+.ctrl:active { transform: scale(.94); }
+.ctrl.play {
+  background: linear-gradient(160deg, hsl(var(--pp-h3), 100%, 88%) 0%, hsl(var(--pp-h1), 100%, 74%) 42%, hsl(var(--pp-h2), 100%, 58%) 100%);
+  box-shadow: 0 6px 24px hsla(var(--pp-h1), 100%, 62%, .55), 0 0 0 4px hsla(var(--pp-h2), 100%, 70%, .1), inset 0 1px 0 rgba(255, 255, 255, .75), inset 0 -3px 8px rgba(30, 0, 60, .35);
+}
+.ctrl.play.playing { animation: ppPlayPulse 2s ease-in-out infinite; }
+@keyframes ppPlayPulse {
+  0%, 100% { box-shadow: 6px 6px 24px hsla(var(--pp-h1), 100%, 62%, .5), 0 0 0 0 hsla(var(--pp-h2), 100%, 70%, .34), inset 0 1px 0 rgba(255, 255, 255, .75); }
+  50% { box-shadow: 0 6px 34px hsla(var(--pp-h1), 100%, 64%, .8), 0 0 0 16px hsla(var(--pp-h2), 100%, 70%, 0), inset 0 1px 0 rgba(255, 255, 255, .75); }
+}
+.open-btn:hover { box-shadow: 0 4px 18px rgba(255, 160, 30, .18); }
+
+/* ---------- 频谱窗 ---------- */
+.viz {
+  position: relative;
+  border-color: hsla(var(--pp-h1), 100%, 76%, .24);
+  box-shadow: inset 0 2px 14px rgba(0, 0, 0, .4), 0 0 24px hsla(var(--pp-h2), 100%, 64%, .12);
+}
+.viz::after {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, hsla(var(--pp-h1), 100%, 88%, .1), transparent 36%, rgba(0, 0, 0, .12));
+}
+
+/* ---------- 歌词面板 ---------- */
+body[data-mode="music"] .lyrics-panel {
+  box-shadow:
+    42px 32px 88px rgba(0, 0, 0, .58),
+    -12px 0 42px hsla(var(--pp-h1), 100%, 62%, .16),
+    inset 0 1px 0 hsla(var(--pp-h2), 100%, 88%, .2),
+    inset 0 0 80px hsla(var(--pp-h3), 100%, 62%, .09);
+  transition: transform .5s var(--ease), width .9s var(--bounce), box-shadow .4s;
+}
+.lyrics-panel::after {
+  content: "";
+  position: absolute;
+  left: 12%; right: 12%; top: 0; height: 110px;
+  pointer-events: none;
+  background: radial-gradient(60% 100% at 50% 0%, hsla(var(--pp-h3), 100%, 74%, calc(.14 + var(--pp-pulse) * .14)), transparent 74%);
+  animation: ppLyricsHalo 6s ease-in-out infinite;
+}
+@keyframes ppLyricsHalo {
+  0%, 100% { opacity: .6; transform: scaleX(.92); }
+  50% { opacity: 1; transform: scaleX(1); }
+}
+.lyrics-head { position: relative; z-index: 1; }
+.lyrics-head::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -6px;
+  height: 1px;
+  background: linear-gradient(90deg, hsla(var(--pp-h1), 100%, 70%, .55), hsla(var(--pp-h3), 100%, 70%, .22) 55%, transparent);
+}
+.lyrics-tag {
+  background: linear-gradient(90deg, hsl(var(--pp-h3), 100%, 80%), #fff 50%, hsl(var(--pp-h2), 100%, 78%));
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  font-weight: 700;
+}
+.lyrics-tip { opacity: .85; }
+.lyrics-viewport { z-index: 1; }
+.lyrics-track {
+  transition: transform .62s cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
+}
+
+/* 逐字歌词 */
+.lyric-line {
+  position: relative;
+  padding: 9px 12px;
+  border-radius: 14px;
+  transition: color .28s var(--ease), transform .28s var(--ease), opacity .28s, background .28s;
+}
+.lyric-line .lc {
+  display: inline-block;
+  white-space: pre;
+  transform-origin: 50% 80%;
+}
+.lyric-line.near { color: hsla(var(--pp-h3), 100%, 90%, .66); }
+.lyric-line.active {
+  background: linear-gradient(90deg, hsla(var(--pp-h1), 100%, 62%, calc(.2 + var(--pp-pulse) * .12)), hsla(var(--pp-h2), 100%, 60%, .08) 50%, hsla(var(--pp-h3), 100%, 62%, calc(.2 + var(--pp-pulse) * .12)));
+  box-shadow: inset 0 0 0 1px hsla(var(--pp-h1), 100%, 78%, calc(.26 + var(--pp-pulse) * .22)), 0 12px 36px rgba(0, 0, 0, .22), 0 0 28px hsla(var(--pp-h2), 100%, 62%, calc(.12 + var(--pp-pulse) * .2));
+  filter: none;
+  text-shadow: none;
+}
+.lyric-line.active::before {
+  content: "";
+  position: absolute;
+  inset: -3px -8px;
+  border-radius: 17px;
+  pointer-events: none;
+  background: radial-gradient(62% 110% at 50% 50%, hsla(var(--pp-h2), 100%, 68%, calc(.22 + var(--pp-pulse) * .2)), transparent 72%);
+  animation: ppLineGlow 2.6s ease-in-out infinite;
+  z-index: 0;
+}
+.lyric-line.active .lc { position: relative; z-index: 1; }
+@keyframes ppLineGlow {
+  0%, 100% { opacity: .55; transform: scaleX(.94); }
+  50% { opacity: 1; transform: scaleX(1.02); }
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .lyric-line.active { color: transparent; -webkit-text-fill-color: transparent; }
+  .lyric-line.active .lc {
+    background-image: linear-gradient(90deg, hsl(var(--pp-h3), 100%, 92%) 0%, hsl(var(--pp-h2), 100%, 78%) var(--f, 100%), hsla(var(--pp-h1), 90%, 86%, .42) var(--f, 100%));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+  .lyric-line.active .lc-sp { -webkit-text-fill-color: transparent; }
+}
+.lyric-line.active .lc {
+  animation: ppLyricRise .34s cubic-bezier(.2, .78, .25, 1) both;
+  animation-delay: calc(min(var(--i, 0), 10) * 13ms);
+}
+@keyframes ppLyricRise {
+  0% { opacity: 0; transform: translateY(10px) scale(.86); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.lyric-line.active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  transform: translateX(-50%);
+  height: 2px;
+  width: var(--p, 0%);
+  max-width: calc(100% - 28px);
+  border-radius: 99px;
+  background: linear-gradient(90deg, hsla(var(--pp-h1), 100%, 60%, .25), hsl(var(--pp-h1), 100%, 74%) 45%, hsl(var(--pp-h3), 100%, 86%));
+  box-shadow: 0 0 12px hsla(var(--pp-h2), 100%, 68%, .8);
+  transition: width .07s linear;
+}
+.lyric-line.placeholder, .lyric-line.poem {
+  letter-spacing: 1.5px;
+  filter: none;
+}
+.lyric-line.placeholder .lc, .lyric-line.poem .lc { animation: none; }
+
+/* 波形条 */
+.wave-bar {
+  position: relative;
+  border-color: hsla(var(--pp-h1), 100%, 76%, .22);
+  background: linear-gradient(180deg, hsla(var(--pp-h2), 100%, 82%, .08), hsla(var(--pp-h3), 100%, 70%, .03));
+  box-shadow: inset 0 2px 12px rgba(0, 0, 0, .35), 0 0 22px hsla(var(--pp-h1), 100%, 64%, .12);
+  z-index: 1;
+}
+.wave-bar::after {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 30%, hsla(var(--pp-h3), 100%, 90%, .12) 50%, transparent 70%);
+  background-size: 220% 100%;
+  animation: ppWaveSheen 5s ease-in-out infinite;
+}
+@keyframes ppWaveSheen {
+  0% { background-position: 140% 0; }
+  100% { background-position: -60% 0; }
+}
+
+/* ---------- 浮动音符画布（notes.js 注入） ---------- */
+.music-notes-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9;
+  opacity: 0;
+  transition: opacity .8s ease;
+  mix-blend-mode: normal;
+}
+body[data-mode="music"] .music-notes-canvas { opacity: 1; }
+body.music-notes-paused .music-notes-canvas { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-mode="music"] .music-stage::before,
+  body[data-mode="music"] .deck::before,
+  .disc.spinning, .disc.spinning .disc-label,
+  .deck-ring, .lyric-line.active .lc,
+  .lyrics-panel::after, .wave-bar::after,
+  .progress-fill::after, .progress-dot::after,
+  .viz::after, body:has(#btnPlay.playing) .track-title,
+  body:has(#btnPlay.playing) .progress-fill {
+    animation: none !important;
+  }
+  .music-notes-canvas { display: none; }
+}
+
+/* ---------- 面板动态配色：紫 / 玫红 / 青 随音乐轮转，不再老棕色 ---------- */
+.deck {
+  background:
+    radial-gradient(120% 90% at 16% 0%, hsla(var(--pp-h2), 100%, 68%, calc(.26 + var(--pp-pulse) * .14)), transparent 62%),
+    linear-gradient(160deg, hsla(var(--pp-h1), 90%, 24%, .92), hsla(var(--pp-h2), 88%, 15%, .94) 52%, hsla(var(--pp-h3), 88%, 12%, .96));
+  border-color: hsla(var(--pp-h1), 100%, 78%, calc(.32 + var(--pp-pulse) * .2));
+}
+.lyrics-panel {
+  background:
+    radial-gradient(110% 80% at 82% 0%, hsla(var(--pp-h3), 100%, 66%, calc(.24 + var(--pp-pulse) * .12)), transparent 62%),
+    linear-gradient(200deg, hsla(var(--pp-h2), 84%, 20%, .93), hsla(var(--pp-h1), 88%, 14%, .95) 55%, hsla(var(--pp-h3), 86%, 11%, .96));
+  border-color: hsla(var(--pp-h3), 100%, 76%, calc(.3 + var(--pp-pulse) * .18));
+}
+.lyric-line { color: hsla(var(--pp-h3), 100%, 88%, .42); }
+.lyric-line.near { color: hsla(var(--pp-h3), 100%, 90%, .68); }
+.lyric-line.active { background: linear-gradient(90deg, hsla(var(--pp-h1), 100%, 62%, calc(.2 + var(--pp-pulse) * .12)), hsla(var(--pp-h2), 100%, 60%, .08) 50%, hsla(var(--pp-h3), 100%, 62%, calc(.2 + var(--pp-pulse) * .12))); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .lyric-line.active .lc {
+    background-image: linear-gradient(90deg, hsl(var(--pp-h3), 100%, 92%) 0%, hsl(var(--pp-h2), 100%, 78%) var(--f, 100%), hsla(var(--pp-h1), 90%, 86%, .5) var(--f, 100%));
+  }
+}
+/* 播放/歌词面板的动态光晕（随主题色和节拍呼吸） */
+.deck, .lyrics-panel {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .24),
+    inset 0 0 60px hsla(var(--pp-h2), 100%, 62%, calc(.08 + var(--pp-pulse) * .08));
+}
+body[data-mode="music"] .deck {
+  box-shadow:
+    -42px 32px 88px rgba(0, 0, 0, .62),
+    12px 0 46px hsla(var(--pp-h2), 100%, 62%, calc(.18 + var(--pp-pulse) * .16)),
+    -14px 0 40px hsla(var(--pp-h1), 100%, 62%, .22),
+    inset 0 1px 0 rgba(255, 255, 255, .26),
+    inset 0 0 70px hsla(var(--pp-h2), 100%, 62%, calc(.10 + var(--pp-pulse) * .12));
+}
+body[data-mode="music"] .lyrics-panel {
+  box-shadow:
+    42px 32px 88px rgba(0, 0, 0, .6),
+    -12px 0 46px hsla(var(--pp-h1), 100%, 62%, calc(.18 + var(--pp-pulse) * .16)),
+    14px 0 40px hsla(var(--pp-h3), 100%, 62%, .2),
+    inset 0 1px 0 rgba(255, 255, 255, .22),
+    inset 0 0 70px hsla(var(--pp-h3), 100%, 62%, calc(.08 + var(--pp-pulse) * .1));
+}
+.deck::selection, .lyrics-panel::selection { background: hsla(var(--pp-h1), 100%, 70%, .4); }
+
+/* 道别模式：右侧节目单展开时，演出表再多让一点，避免被斜置节目单压住 */
+body[data-mode="farewell"] .farewell-stage { padding-right: 448px !important; transition: opacity .9s var(--ease) !important; }
+body.playlist-hidden[data-mode="farewell"] .farewell-stage { padding-right: 48px !important; }
+@media (max-width: 980px) {
+  /* 窄屏非音乐模式节目单自动收起，舞台收回右侧留白 */
+  body[data-mode="farewell"] .farewell-stage,
+  body.playlist-hidden[data-mode="farewell"] .farewell-stage { padding-right: 64px !important; }
+}

@@ -1,0 +1,85 @@
+/* ============================================================
+   v4.7 · 音乐模式三卡等距（播放器 / 歌词(视频) / 节目单）
+   所有横屏端（电脑、平板横屏、手机横屏）统一：
+     --pp-eq-w   = 缩放还原后的设计宽度（app.js applyZoom 设置）
+     --pp-card-w = clamp(390px, 设计宽度 * 0.28, 640px)（播放器/歌词宽，app.js 写入）
+     --pp-list-w = clamp(340px, --pp-card-w * 0.82, 520px)（节目单收窄，app.js 写入）
+     --pp-eq-gap = (设计宽度 - 2 * --pp-card-w - --pp-list-w) / 3
+     左外边距 = 卡片间距 = 右外边距（三卡等距）
+   3D 斜面会让左右边缘产生透视偏移：app.js updateMusicEq() 在进入音乐模式 /
+   改变视口时实测三张卡的真实投影边缘并写入 translate 补偿，让“看得见的”
+   四段间距全部相等（而不是只有 CSS 盒子相等）。
+   节目单收起（让位）时：播放器与歌词/视频加宽撑满，三段视觉间距仍相等。
+   仅横屏生效，竖屏手机保留原有布局。
+   ============================================================ */
+@media (orientation: landscape) {
+  body[data-mode="music"] {
+    --pp-card-w: 390px;
+    --pp-list-w: 340px;
+    --pp-eq-gap: calc((var(--pp-eq-w, 1920px) - var(--pp-card-w) * 2 - var(--pp-list-w)) / 3);
+  }
+  body[data-mode="music"] .music-stage {
+    padding-left: var(--pp-eq-gap);
+    padding-right: 0;
+    gap: var(--pp-eq-gap);
+    justify-content: flex-start;
+  }
+  body[data-mode="music"] .music-stage > .deck,
+  body[data-mode="music"] .music-stage > .lyrics-panel,
+  body[data-mode="music"] .music-stage > .video-player,
+  body[data-mode="music"] .playlist {
+    width: var(--pp-card-w);
+  }
+  body[data-mode="music"] .playlist {
+    width: var(--pp-list-w);
+    right: auto;
+    left: calc(var(--pp-eq-w, 1920px) - var(--pp-list-w) - var(--pp-eq-gap));
+    translate: var(--pp-eq-tp, 0px) 0;
+  }
+  /* 3D 透视偏移补偿：由 app.js 按实际排版测量后写入 */
+  body[data-mode="music"] .deck { translate: var(--pp-eq-td, 0px) 0; }
+  body[data-mode="music"] .lyrics-panel,
+  body[data-mode="music"] .video-player { translate: var(--pp-eq-tl, 0px) 0; }
+
+  /* 平滑让位：translate 与宽度/位置一起过渡 */
+  body[data-mode="music"] .deck {
+    transition: translate .9s var(--bounce), transform .5s var(--ease), width .9s var(--bounce);
+  }
+  body[data-mode="music"] .lyrics-panel {
+    transition: translate .9s var(--bounce), transform .5s var(--ease), width .9s var(--bounce);
+  }
+  body[data-mode="music"] .video-player {
+    transition: translate .9s var(--bounce), transform .9s var(--bounce), opacity .5s var(--bounce), width .9s var(--bounce), padding .9s var(--bounce);
+  }
+  body[data-mode="music"] .playlist {
+    transition: translate .9s var(--bounce), transform .9s var(--bounce), left .9s var(--bounce), opacity .5s var(--bounce), width .9s var(--bounce), padding .9s var(--bounce);
+  }
+
+  /* 节目单收起让位：播放器与歌词/视频加宽撑满，左/中/右视觉间距仍相等 */
+  body[data-mode="music"].playlist-hidden .music-stage {
+    padding-left: var(--pp-eq-gap);
+    padding-right: 0;
+    gap: var(--pp-eq-gap);
+  }
+  body[data-mode="music"].playlist-hidden .music-stage > .deck,
+  body[data-mode="music"].playlist-hidden .music-stage > .lyrics-panel,
+  body[data-mode="music"].playlist-hidden .music-stage > .video-player {
+    width: calc(var(--pp-card-w) + var(--pp-list-w) / 2);
+  }
+  body[data-mode="music"].playlist-hidden .deck {
+    translate: var(--pp-eq-htd, 0px) 0;
+  }
+  body[data-mode="music"].playlist-hidden .lyrics-panel,
+  body[data-mode="music"].playlist-hidden .video-player {
+    translate: var(--pp-eq-htl, 0px) 0;
+  }
+
+  /* 运行时测量 3D 透视边缘偏移时临时关闭过渡，防止测量瞬间触发动画 */
+  body.eq-measuring .music-stage {
+    transition: opacity .5s var(--ease) !important;
+  }
+  body.eq-measuring .music-stage > *,
+  body.eq-measuring .playlist {
+    transition: none !important;
+  }
+}

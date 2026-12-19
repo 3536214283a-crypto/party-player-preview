@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob:; media-src 'self' file: data: blob:; img-src 'self' file: data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';" />
+<title>元旦晚会 · 2027</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/chrome-upgrade.css" />
+<link rel="stylesheet" href="css/player-upgrade.css" />
+<link rel="stylesheet" href="css/other-upgrade.css" />
+<link rel="stylesheet" href="css/main-upgrade.css" />
+<link rel="stylesheet" href="css/tablet-upgrade.css" />
+<link rel="stylesheet" href="css/music-eq.css" />
+<script>
+  /* 平板横屏先挂标记，避免首帧按窄屏重排后再跳回等比缩放 */
+  try {
+    var _w = window.innerWidth, _h = window.innerHeight;
+    if (_w >= 1000 && _w <= 1600 && _h >= 540 && _w > _h) document.documentElement.classList.add('tablet-landscape');
+  } catch (e) {}
+</script>
+</head>
+<body data-mode="main">
+
+<!-- 背景层 -->
+<canvas id="bgFx"></canvas>
+<canvas id="fwFx"></canvas>
+<div class="bg-glow"></div>
+<div class="bg-vignette"></div>
+
+<!-- 灯笼装饰 -->
+<div class="lanterns" aria-hidden="true">
+  <div class="lantern l1"><span class="lantern-body">福</span><i class="tassel"></i></div>
+  <div class="lantern l2"><span class="lantern-body">春</span><i class="tassel"></i></div>
+  <div class="lantern l3"><span class="lantern-body">喜</span><i class="tassel"></i></div>
+</div>
+
+<!-- 羊年动态壁纸 · 竖幅吉语 -->
+<div class="wall-banners" aria-hidden="true">
+  <span class="wb-ribbon wb-left"><b>三羊开泰</b><em>GOOD FORTUNE</em></span>
+  <span class="wb-ribbon wb-right"><b>羊年大吉</b><em>HAPPY NEW YEAR</em></span>
+</div>
+<div class="wall-year" aria-hidden="true"><span>2</span><span>0</span><span>2</span><span>7</span></div>
+
+<!-- 顶栏 -->
+<header class="topbar drag">
+  <div class="brand">
+    <span class="brand-crest" aria-hidden="true">
+      <svg viewBox="0 0 64 64" role="presentation">
+        <defs>
+          <radialGradient id="crestBg" cx="50%" cy="36%" r="72%">
+            <stop offset="0%" stop-color="#ff5a3c"/>
+            <stop offset="55%" stop-color="#c8102e"/>
+            <stop offset="100%" stop-color="#6d0710"/>
+          </radialGradient>
+          <linearGradient id="crestGold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff6d8"/>
+            <stop offset="45%" stop-color="#ffd35a"/>
+            <stop offset="100%" stop-color="#e8961c"/>
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="30" fill="url(#crestBg)"/>
+        <circle cx="32" cy="32" r="29" fill="none" stroke="url(#crestGold)" stroke-width="1.6"/>
+        <circle class="crest-ring" cx="32" cy="32" r="25" fill="none" stroke="rgba(255,225,150,.6)" stroke-width="1.1" stroke-dasharray="2.5 4.5"/>
+        <path d="M17 19c-4.5-1-7-4.2-5-7.2 1.6-2.4 5.1-1.6 5.4 1" fill="none" stroke="url(#crestGold)" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M47 19c4.5-1 7-4.2 5-7.2-1.6-2.4-5.1-1.6-5.4 1" fill="none" stroke="url(#crestGold)" stroke-width="1.8" stroke-linecap="round"/>
+        <text x="32" y="43" text-anchor="middle" font-size="29" font-weight="900" font-family="STKaiti, KaiTi, 'Noto Serif CJK SC', 'Songti SC', serif" fill="url(#crestGold)">羊</text>
+      </svg>
+    </span>
+    <span class="brand-copy">
+      <span class="brand-line">
+        <span class="brand-text">元旦晚会</span>
+        <span class="brand-year">2027</span>
+      </span>
+      <span class="brand-sub">HAPPY NEW YEAR · 羊年大吉</span>
+    </span>
+  </div>
+
+  <nav class="mode-switch">
+    <button class="mode-btn" data-mode="opening"><span>🎬</span> 开幕<kbd>1</kbd></button>
+    <button class="mode-btn active" data-mode="main"><span>🏠</span> 主界面<kbd>2</kbd></button>
+    <button class="mode-btn" data-mode="music"><span>🎵</span> 音乐<kbd>3</kbd></button>
+    <button class="mode-btn" data-mode="sketch"><span>🎭</span> 小品<kbd>4</kbd></button>
+    <button class="mode-btn" data-mode="other"><span>🎪</span> 其他<kbd>5</kbd></button>
+    <button class="mode-btn" data-mode="farewell"><span>🌙</span> 道别<kbd>6</kbd></button>
+    <span class="mode-glider"></span>
+  </nav>
+
+  <div class="top-actions">
+    <button class="icon-btn" id="btnCustoms" title="新年风俗"><span>🧧</span><em>风俗</em><kbd>X</kbd></button>
+    <button class="icon-btn" id="btnFireworks" title="放烟花"><span>🎆</span><em>烟花</em><kbd>Y</kbd></button>
+    <button class="icon-btn" id="btnPlaylist" title="节目单 显示 / 隐藏 (P)"><span>📋</span><em>节目单</em><kbd>P</kbd></button>
+    <button class="icon-btn" id="btnHideAll" title="全部隐藏（G）"><span>👁</span><em>隐藏</em><kbd>G</kbd></button>
+    <button class="icon-btn" id="btnKbd" title="快捷键说明（C）"><span>⌨</span><em>快捷键</em><kbd>C</kbd></button>
+    <button class="icon-btn" id="btnCalib" title="自动对齐 / 字幕 / 图片"><span>🎛</span><em>校准</em></button>
+    <button class="icon-btn" id="btnFullscreen" title="全屏 (F11)"><span>⛶</span><em>全屏</em><kbd>F</kbd></button>
+    <span class="win-controls">
+      <button class="win-btn" id="winMin" title="最小化">—</button>
+      <button class="win-btn" id="winMax" title="最大化">▢</button>
+      <button class="win-btn close" id="winClose" title="关闭">✕</button>
+    </span>
+  </div>
+</header>
+
+<!-- 主舞台 -->
+<main class="stage">
+
+  <!-- ============ 主界面模式（动态壁纸） ============ -->
+  <section class="main-stage" id="mainStage">
+    <canvas class="main-wall" id="mainWall" aria-hidden="true"></canvas>
+    <div class="main-rays" aria-hidden="true"></div>
+    <div class="main-hero">
+      <div class="main-kicker"><span>2027</span><i>✦</i><span>羊年大吉</span><i>✦</i><span>晚会开场</span></div>
+      <h1 class="main-title" id="mainTitle" aria-label="元旦联欢晚会">
+        <span class="mt-char" data-char="元" style="--i:0">元</span>
+        <span class="mt-char" data-char="旦" style="--i:1">旦</span>
+        <span class="mt-char" data-char="联" style="--i:2">联</span>
+        <span class="mt-char" data-char="欢" style="--i:3">欢</span>
+        <span class="mt-char" data-char="晚" style="--i:4">晚</span>
+        <span class="mt-char" data-char="会" style="--i:5">会</span>
+      </h1>
+      <div class="main-rule" aria-hidden="true"><i></i><b>2027</b><i></i></div>
+      <p class="main-sub">HAPPY NEW YEAR · 新年快乐 · 万事顺意</p>
+      <div class="main-hint">
+        <span>按 <kbd>空格</kbd> 播放背景乐</span>
+        <i></i>
+        <span>按 <kbd>3</kbd> 进入音乐模式</span>
+        <i></i>
+        <span>按 <kbd>P</kbd> 让节目单让位</span>
+      </div>
+    </div>
+    <div class="main-aurora" aria-hidden="true"></div>
+  </section>
+
+  <!-- ============ 音乐模式 ============ -->
+  <section class="music-stage" id="musicStage">
+    
+    <div class="deck">
+      <div class="disc" id="disc">
+        <div class="deck-ring"></div>
+        <div class="disc-groove"></div>
+        <div class="disc-label">
+          <div class="disc-label-inner">
+            <span class="disc-fu">羊</span>
+            <small>三羊开泰</small>
+          </div>
+        </div>
+        <canvas id="eqRing" class="eq-ring"></canvas>
+      </div>
+      <div class="deck-needle" id="needle"></div>
+
+      <div class="track-meta">
+        <div class="track-title idle" id="trackTitle">未在播放</div>
+        <div class="track-sub idle" id="trackSub">点 ▶ 开始</div>
+      </div>
+
+      <div class="viz" id="viz"><canvas id="vizCanvas"></canvas></div>
+
+      <div class="progress-wrap">
+        <span class="time now" id="timeNow">00:00</span>
+        <div class="progress" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+          <div class="progress-dot" id="progressDot"></div>
+        </div>
+        <span class="time total" id="timeTotal">00:00</span>
+      </div>
+
+      <div class="controls">
+        <button class="ctrl" id="btnPrev" title="上一个（←）">⏮<kbd>←</kbd></button>
+        <button class="ctrl play" id="btnPlay" title="播放 / 暂停（空格）">▶<kbd>␣</kbd></button>
+        <button class="ctrl" id="btnNext" title="下一个（→）">⏭<kbd>→</kbd></button>
+        <div class="volume">
+          <button class="ctrl small" id="btnMute" title="静音">🔊<kbd>M</kbd></button>
+          <input type="range" id="volume" min="0" max="100" value="70" />
+        </div>
+      </div>
+
+      <div class="open-row">
+        <div class="mp3-wrap">
+          <button class="open-btn" id="btnOpenAudio" title="打开 MP3 / 导入歌词">🎵 打开 MP3<kbd>O</kbd></button>
+          <div class="mp3-menu" id="mp3Menu">
+            <button class="bgm-item" id="btnAudioPick"><span>🎵</span>打开 MP3</button>
+            <button class="bgm-item" id="btnLrcPick"><span>📜</span>导入歌词</button>
+          </div>
+        </div>
+        <button class="open-btn" id="btnOpenVideo">🎬 打开 MP4<kbd>V</kbd></button>
+        <div class="bgm-wrap">
+          <button class="open-btn gold" id="btnBgm" title="背景乐：内置 / 导入">🔔 背景乐<kbd>B</kbd></button>
+          <div class="bgm-menu" id="bgmMenu">
+            <button class="bgm-item" id="btnBgmToggle"><span>⏸</span><span id="bgmToggleText">背景乐开关</span></button>
+            <button class="bgm-item" id="btnBgmPick"><span>🎵</span>选择 BGM <span class="bgm-chev" id="bgmChev">▸</span></button>
+            <div class="bgm-list" id="bgmList"></div>
+            <div class="bgm-sep"></div>
+            <button class="bgm-item" id="btnBgmImport"><span>📂</span>导入 BGM</button>
+          </div>
+        </div>
+      </div>
+      <input type="file" id="fileBgm" accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg" multiple hidden />
+    </div>
+
+<div class="video-player" id="videoPlayer">
+      <video id="musicVideo" playsinline></video>
+      <div class="video-subtitle" id="videoSubtitle" aria-live="off"></div>
+      <div class="vp-bar">
+        <button class="vp-btn" id="vpPlay" title="播放/暂停（空格）">▶<kbd>␣</kbd></button>
+        <div class="vp-track" id="vpTrack"><div class="vp-fill" id="vpFill"></div><span class="vp-dot" id="vpDot"></span></div>
+        <span class="vp-time" id="vpTime">0:00 / 0:00</span>
+        <button class="vp-btn" id="vpMute" title="静音（M）">🔊<kbd>M</kbd></button>
+        <button class="vp-btn" id="vpFull" title="视频全屏（Z）">⤢<kbd>Z</kbd></button>
+        <button class="vp-btn vp-close" id="btnCloseVideo" title="关闭视频（Esc）">✕<kbd>Esc</kbd></button>
+      </div>
+    </div>
+    <div class="lyrics-panel">
+      <div class="lyrics-head">
+        <span class="lyrics-tag" id="lyricsName">🐑 ♪ 歌 词</span>
+        <span class="lyrics-tip" id="lyricsTip">拖入 .lrc 文件即可同步歌词</span>
+      </div>
+      <div class="lyric-auto" id="lyricAuto" title="系统自动分析人声起音，逐行 + 逐字对齐歌词，分析结果自动缓存">
+        <span class="la-dot"></span>
+        <span id="lyricAutoText">自动对齐待命</span>
+      </div>
+      <div class="lyrics-viewport" id="lyricsViewport">
+        <div class="lyrics-track" id="lyricsTrack"></div>
+      </div>
+      <div class="wave-bar" id="waveBar"></div>
+    </div>
+  </section>
+
+  <!-- ============ 小品模式 ============ -->
+  <section class="sketch-stage" id="sketchStage">
+      <div class="sketch-confetti" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="theater">
+      <div class="curtain left"></div>
+      <div class="curtain right"></div>
+      <div class="poster-wrap">
+        <div class="poster" id="poster">
+          <div class="poster-glow"></div>
+          <div class="poster-year">2027 · 羊年元旦晚会</div>
+          <div class="poster-title" id="posterTitle">小品专场</div>
+          <div class="poster-sub" id="posterSub">喜 气 洋 洋 · 笑 满 堂</div>
+          <div class="poster-icons"><span>🐑</span><span>🏮</span><span>🧨</span><span>🥟</span><span>🐏</span><span>🎆</span></div>
+          <div class="poster-rule"></div>
+          <div class="poster-shows" id="posterShows"></div>
+          <div class="poster-foot">🎆 点舞台任意处放烟花 · ⛶ 右上角全屏看大图</div>
+          <div class="poster-sheen"></div>
+        </div>
+        <button class="poster-fs" id="skFs" title="小品全屏（S）">⤡ 小品全屏<kbd>S</kbd></button>
+      </div>
+    </div>
+
+    <!-- 小品模式 · BGM 控制（可整排隐藏） -->
+    <div class="sk-bgm" id="skBgm">
+      <button class="sk-bgm-toggle" id="skBgmToggle" title="隐藏 / 显示 BGM 按钮（H）"><span id="skBgmToggleText">隐藏 BGM</span><kbd>H</kbd></button>
+      <div class="sk-bgm-dock" id="skBgmDock">
+        <div class="sk-bgm-list" id="skBgmList"></div>
+        <div class="sk-bgm-bar">
+          <span class="sk-bgm-now" id="skBgmNow">BGM：未选择</span>
+          <button class="sk-bgm-btn" id="skBgmPlay" title="播放 / 暂停 BGM（空格）"><span id="skBgmPlayIcon">▶</span><span id="skBgmPlayText">播放</span><kbd>␣</kbd></button>
+          <button class="sk-bgm-btn" id="skBgmPick" title="选择 BGM（B）">🎵 选择 BGM<kbd>B</kbd></button>
+          <button class="sk-bgm-btn" id="skBgmImport" title="添加 BGM，可一次多选（U）">📂 添加 BGM<kbd>U</kbd></button>
+          <button class="sk-bgm-btn" id="skBgmDel" title="删除当前 BGM（D）">🗑 删除当前<kbd>D</kbd></button>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ============ 其他节目模式（大转盘） ============ -->
+  <section class="other-stage" id="otherStage">
+    <div class="spot s1"></div>
+    <div class="spot s2"></div>
+    <div class="ostars" aria-hidden="true"></div>
+    <div class="wheel-area">
+      <canvas id="wheelCanvas" width="640" height="640"></canvas>
+      <div class="wheel-pointer" aria-hidden="true"></div>
+      <button class="wheel-spin" id="btnSpin" title="转一下（空格）">🎡<span>转一下</span><kbd>␣</kbd></button>
+    </div>
+    <div class="wheel-result" id="wheelResult">
+      <div class="wr-kicker">三羊开泰 · 今晚演什么</div>
+      <h2 class="wr-name" id="wrName">惊喜</h2>
+      <div class="wr-rule"></div>
+      <p class="wr-sub" id="wrSub">点转盘或按空格开始</p>
+    </div>
+    <button class="wheel-edit wheel-hide" id="btnWheelHide" title="隐藏转盘 (H)">⛶<kbd>H</kbd></button>
+    <button class="wheel-edit" id="btnWheelEdit" title="编辑转盘节目 (E)">✎<kbd>E</kbd></button>
+    <button class="wheel-edit wheel-labels" id="btnWheelLabels" title="隐藏节目名 (Q)">👁<kbd>Q</kbd></button>
+  </section>
+
+  <!-- ============ 开幕模式：年会倒计时 ============ -->
+  <section class="opening-stage" id="openingStage">
+    <div class="op-glow"></div>
+    <button class="op-toggle" id="btnOpToggle" title="隐藏开幕模式的四个按钮（H）"><span class="op-toggle-text" id="opToggleText">隐藏按钮</span><kbd>H</kbd></button>
+    <div class="op-inner">
+      <div class="op-kicker">🐑 2027 · 元旦晚会</div>
+      <h2 class="op-title" id="opTitle">年会即将开始</h2>
+      <div class="op-sub" id="opSub">按 空格 开始倒计时</div>
+      <div class="op-clock" id="opClock">
+        <div class="op-cell" id="opDays"><b class="op-num" id="opD">00</b><i>天</i></div>
+        <div class="op-cell"><b class="op-num" id="opH">00</b><i>时</i></div>
+        <div class="op-cell"><b class="op-num" id="opM">00</b><i>分</i></div>
+        <div class="op-cell"><b class="op-num" id="opS">00</b><i>秒</i></div>
+      </div>
+      <div class="op-actions">
+        <button class="op-btn primary" id="opStart">▶ 开始<kbd>␣</kbd></button>
+        <button class="op-btn" id="opReset">↺ 重置<kbd>R</kbd></button>
+        <button class="op-btn" id="opSet">⏱ 自定义倒计时<kbd>T</kbd></button>
+        <button class="op-btn" id="opFire">🎆 烟花<kbd>Y</kbd></button>
+      </div>
+      <div class="op-target" id="opTarget">倒计时时长 00:10:00 · 空格开始</div>
+    </div>
+  </section>
+
+  <!-- 转盘节目编辑 -->
+  <div class="wheel-modal" id="wheelModal" aria-hidden="true">
+    <div class="wm-box">
+      <h3>转盘节目</h3>
+      <p class="wm-tip">抽到哪个，今晚就演哪个 · 可增删改</p>
+      <div class="wm-list" id="wmList"></div>
+      <button class="wm-add" id="wmAdd">＋ 添加一个节目</button>
+      <div class="wm-actions">
+        <button class="wm-btn" id="wmCancel">取消</button>
+        <button class="wm-btn wm-save" id="wmSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 道别模式 ============ -->
+  <section class="farewell-stage" id="farewellStage">
+    <div class="fw-glow"></div>
+    <div class="fw-top">
+      <button class="fw-music-btn" id="btnFwMusic">🎵 导入道别音乐<kbd>J</kbd></button>
+      <button class="fw-music-btn" id="btnFwMusicDel" title="删除道别音乐 (D)">🗑 删除音乐<kbd>D</kbd></button>
+      <button class="fw-music-btn fw-show-btn" id="btnFwShow" title="约 50 秒音乐烟花秀 · 自动跟着道别音乐卡点">🎆 烟花秀<kbd>K</kbd></button>
+      <button class="fw-music-btn" id="btnFwCredits">📝 自定义演出表<kbd>U</kbd></button>
+      <span class="fw-music-hint" id="fwMusicHint">点一下选一首歌（MP3）· 导入后显示歌名并播放</span>
+      <span class="fw-music-hint" id="fwShowHint">点一下 · 约 50 秒音乐烟花秀</span>
+    </div>
+    <h1 class="fw-title"><span>新</span><span>年</span><span>快</span><span>乐</span></h1>
+    <p class="fw-sub">感谢观看 · 羊年大吉 · 明年再会</p>
+
+    <div class="fw-credits" id="fwCredits">
+      <div>总策划 · 元旦晚会筹备组</div>
+      <div>主持人 · 全体演职人员</div>
+      <div>音乐 · 新年喜庆背景乐</div>
+      <div>特别鸣谢 · 每一位到场的你</div>
+      <div class="fw-final">2027 · 羊年万事顺意</div>
+    </div>
+    <button class="fw-toggle" id="btnFwToggle" title="显示 / 隐藏道别按钮（Enter）"><span class="fw-toggle-text" id="fwToggleText">隐藏按钮</span><kbd>↵</kbd></button>
+    <div class="fsnow" aria-hidden="true"></div>
+  </section>
+
+    <aside class="playlist">
+      <div class="playlist-head">
+        <span>🎭 晚会节目单</span>
+        <button class="mini-btn" id="btnImportMedia" title="一键导入音乐 / 视频">🎵</button>
+        <button class="mini-btn" id="btnAddShow" title="添加节目（A）">＋<kbd>A</kbd></button>
+      </div>
+      <div class="playlist-body" id="playlistBody"></div>
+      <div class="playlist-foot">拖动序号 / Alt+↑↓ 排序 · 双击改名 · Delete 删除</div>
+    </aside>
+</main>
+
+<!-- 底栏 -->
+<footer class="bottombar">
+  <div class="wish-wrap">
+    <span class="wish-kicker">✦ 新年祝语</span>
+    <div class="wish" id="wish">恭贺新禧 · 岁岁平安 · 万事如意</div>
+  </div>
+  <div class="countdown">
+    <span class="cd-label"><i>🐑</i>距离 2027 元旦还有</span>
+    <div class="cd-nums">
+      <div class="cd-cell"><b id="cdD">00</b><i>天</i></div>
+      <div class="cd-cell"><b id="cdH">00</b><i>时</i></div>
+      <div class="cd-cell"><b id="cdM">00</b><i>分</i></div>
+      <div class="cd-cell"><b id="cdS">00</b><i>秒</i></div>
+    </div>
+  </div>
+  <div class="foot-right">
+    <button class="kbd-tip-btn" id="btnKbd2" title="快捷键说明（C）">⌨ 快捷键</button>
+    <span class="badge" id="modeBadge">音乐模式</span>
+    <span class="ver">v4.7</span>
+  </div>
+</footer>
+
+<!-- 风俗弹窗 -->
+<div class="modal" id="customsModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>🧧 新年风俗</h2>
+      <button class="win-btn close" id="closeCustoms">✕</button>
+    </div>
+    <div class="customs-grid" id="customsGrid"></div>
+    <div class="modal-foot">愿新岁胜旧年，所愿皆成真。</div>
+  </div>
+</div>
+
+<!-- 删除确认弹窗 -->
+<div class="confirm-modal" id="confirmModal" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="confirm-card">
+    <div class="confirm-icon">🗑</div>
+    <h2 id="confirmTitle">确认删除这个节目？</h2>
+    <p id="confirmText">删除后不可恢复。</p>
+    <div class="confirm-actions">
+      <button class="confirm-btn cancel" id="confirmCancel" type="button">取消</button>
+      <button class="confirm-btn danger" id="confirmOk" type="button">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- 提示条 -->
+<div class="toast" id="toast"></div>
+
+<input type="file" id="fileAudio" accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg" hidden />
+<input type="file" id="fileVideo" accept="video/*,.mp4,.webm,.mkv" hidden />
+<input type="file" id="fileLrc" accept=".lrc,text/plain" hidden />
+<input type="file" id="fileBind" accept="audio/*,video/*,.mp3,.m4a,.wav,.flac,.ogg,.mp4,.webm,.mkv,.mov" hidden />
+<input type="file" id="fileLyric" accept=".lrc,.txt,text/plain" hidden />
+<input type="file" id="fileFwMusic" accept="audio/*,.mp3,.m4a,.ogg,.wav,.flac" hidden />
+
+<!-- 校准：歌词 / 字幕 / 图片 -->
+<div class="modal calib-modal" id="calibModal" aria-hidden="true">
+  <div class="modal-card calib-card">
+    <div class="modal-head">
+      <h2>🎛 校准</h2>
+      <button class="win-btn close" id="calibClose" title="关闭 (Esc)">✕</button>
+    </div>
+    <div class="calib-tabs" id="calibTabs">
+      <button class="calib-tab active" data-tab="lyric" type="button">自动对齐</button>
+      <button class="calib-tab" data-tab="subtitle" type="button">字幕</button>
+      <button class="calib-tab" data-tab="image" type="button">图片校准</button>
+    </div>
+    <div class="calib-body">
+      <div class="calib-pane active" data-pane="lyric">
+        <p class="calib-desc">歌词时间由系统自动分析人声起音，逐行 + 逐字对齐；分析结果按曲目缓存，再次载入即时生效，无需手动调整。</p>
+        <div class="calib-auto" id="calibAutoBox">
+          <span class="ca-dot"></span>
+          <span id="calibAutoStatus">自动对齐待命</span>
+        </div>
+        <p class="calib-hint">加载带时间轴的歌词后会自动分析音频或视频；没有稳定偏差时保持原时间。</p>
+      </div>
+      <div class="calib-pane" data-pane="subtitle">
+        <p class="calib-desc">视频画面底部字幕：显示绑定歌词，时间与歌词自动对齐。</p>
+        <label class="calib-check"><input type="checkbox" id="calibSubEnabled" checked /> 显示字幕</label>
+        <p class="calib-hint">只影响视频底部字幕，不改歌词面板；字幕时间跟随自动对齐结果。</p>
+      </div>
+      <div class="calib-pane" data-pane="image">
+        <p class="calib-desc">调整视频画面或小品海报的缩放和位置。</p>
+        <div class="calib-row">
+          <label class="calib-label" for="calibImgTarget">对象</label>
+          <select class="calib-select" id="calibImgTarget">
+            <option value="video">视频画面</option>
+            <option value="poster">小品海报</option>
+          </select>
+        </div>
+        <div class="calib-slider-row"><label for="calibImgZoom">缩放</label><input type="range" id="calibImgZoom" min="50" max="200" step="1" value="100" /><span id="calibImgZoomVal">100%</span></div>
+        <div class="calib-slider-row"><label for="calibImgX">水平</label><input type="range" id="calibImgX" min="-50" max="50" step="1" value="0" /><span id="calibImgXVal">0%</span></div>
+        <div class="calib-slider-row"><label for="calibImgY">垂直</label><input type="range" id="calibImgY" min="-50" max="50" step="1" value="0" /><span id="calibImgYVal">0%</span></div>
+        <div class="calib-row"><button class="calib-btn ghost" id="calibImgReset" type="button">重置当前对象</button></div>
+        <p class="calib-hint">缩放和位移会记住；小品海报只在“小品模式”生效。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/bgm.js"></script>
+<script src="js/fireworks.js"></script>
+<script src="js/lyrics.js"></script>
+<script src="js/wall.js"></script>
+<script src="js/mainwall.js"></script>
+<script src="js/mp4box.iife.min.js"></script>
+<script src="js/mp4engine.js"></script>
+<script src="js/other.js"></script>
+<script src="js/autolyric.js"></script>
+<script src="js/app.js"></script>
+<script src="js/notes.js"></script>
+
+<!-- 快捷键说明 -->
+<div class="kbd-modal" id="kbdModal" aria-hidden="true">
+  <div class="kbd-card">
+    <div class="kbd-head">
+      <b>⌨ 快捷键说明</b>
+      <button class="kbd-close" id="kbdClose" title="关闭 (Esc)">✕</button>
+    </div>
+    <div class="kbd-grid">
+      <section>
+        <h4>🎵 通用</h4>
+        <div class="kbd-row"><span>播放 / 暂停（其他模式 = 转盘，开幕模式 = 倒计时）</span><kbd>空格</kbd></div>
+        <div class="kbd-row"><span>全屏</span><kbd>F / F11</kbd></div>
+        <div class="kbd-row"><span>静音</span><kbd>M</kbd></div>
+        <div class="kbd-row"><span>音量 + / -</span><kbd>↑ / ↓</kbd></div>
+        <div class="kbd-row"><span>上一首 / 下一首</span><kbd>← / →</kbd></div>
+        <div class="kbd-row"><span>快退 / 快进 5 秒</span><kbd>Shift + ← / →</kbd></div>
+        <div class="kbd-row"><span>随机播放一首</span><kbd>R</kbd></div>
+        <div class="kbd-row"><span>单曲循环 开 / 关</span><kbd>L</kbd></div>
+        <div class="kbd-row"><span>打开 MP3 / 视频</span><kbd>O / V</kbd></div>
+        <div class="kbd-row"><span>背景乐菜单（音乐）/ 选择 BGM（小品）</span><kbd>B</kbd></div>
+        <div class="kbd-row"><span>节目单</span><kbd>P</kbd></div>
+        <div class="kbd-row"><span>全部隐藏（只剩背景）</span><kbd>G</kbd></div>
+        <div class="kbd-row"><span>快捷键说明</span><kbd>C</kbd></div>
+        <div class="kbd-row"><span>烟花自动跟着音乐卡点</span><kbd>自动</kbd></div>
+      </section>
+      <section>
+        <h4>🎭 模式切换</h4>
+        <div class="kbd-row"><span>开幕模式（年会倒计时）</span><kbd>1</kbd></div>
+        <div class="kbd-row"><span>主界面模式（动态壁纸）</span><kbd>2</kbd></div>
+        <div class="kbd-row"><span>音乐模式</span><kbd>3</kbd></div>
+        <div class="kbd-row"><span>小品模式</span><kbd>4</kbd></div>
+        <div class="kbd-row"><span>其他模式</span><kbd>5</kbd></div>
+        <div class="kbd-row"><span>道别模式</span><kbd>6</kbd></div>
+        <div class="kbd-row"><span>小品全屏</span><kbd>S</kbd></div>
+        <div class="kbd-row"><span>节目音乐 / 视频</span><kbd>仅音乐模式</kbd></div>
+        <div class="kbd-row"><span>背景乐（主界面与音乐模式互通）</span><kbd>除道别模式</kbd></div>
+        <div class="kbd-row"><span>道别音乐</span><kbd>仅道别模式</kbd></div>
+        <div class="kbd-row"><span>小品 BGM（独立一套，互不干扰）</span><kbd>仅小品模式</kbd></div>
+      </section>
+      <section>
+        <h4>🎭 小品模式 · BGM</h4>
+        <div class="kbd-row"><span>播放 / 暂停 BGM</span><kbd>空格</kbd></div>
+        <div class="kbd-row"><span>选择 BGM（展开列表）</span><kbd>B</kbd></div>
+        <div class="kbd-row"><span>添加 BGM（可一次多选）</span><kbd>U</kbd></div>
+        <div class="kbd-row"><span>删除当前 BGM</span><kbd>D</kbd></div>
+        <div class="kbd-row"><span>隐藏 / 显示 BGM 按钮</span><kbd>H</kbd></div>
+        <div class="kbd-row"><span>进入小品自动暂停播放器 BGM；离开小品自动暂停小品 BGM</span><kbd>自动</kbd></div>
+      </section>
+      <section>
+        <h4>🏠 主界面模式（动态壁纸）</h4>
+        <div class="kbd-row"><span>播放 / 暂停背景乐（与音乐模式共用）</span><kbd>空格</kbd></div>
+        <div class="kbd-row"><span>节目单让位（展开 / 收起）</span><kbd>P</kbd></div>
+        <div class="kbd-row"><span>全部隐藏（只剩动态壁纸）</span><kbd>G</kbd></div>
+        <div class="kbd-row"><span>放烟花</span><kbd>Y</kbd></div>
+      </section>
+      <section>
+        <h4>🎪 其他模式（转盘）</h4>
+        <div class="kbd-row"><span>隐藏 / 显示转盘</span><kbd>H</kbd></div>
+        <div class="kbd-row"><span>编辑节目</span><kbd>E</kbd></div>
+        <div class="kbd-row"><span>公开节目名</span><kbd>Q</kbd></div>
+      </section>
+      <section>
+        <h4>🌙 道别模式</h4>
+        <div class="kbd-row"><span>显示 / 隐藏那排按钮</span><kbd>Enter / H</kbd></div>
+        <div class="kbd-row"><span>导入道别音乐</span><kbd>J</kbd></div>
+        <div class="kbd-row"><span>删除道别音乐</span><kbd>D</kbd></div>
+        <div class="kbd-row"><span>烟花秀（约 50 秒 · 自动卡点）</span><kbd>K</kbd></div>
+        <div class="kbd-row"><span>自定义演出表</span><kbd>U</kbd></div>
+      </section>
+      <section>
+        <h4>🎬 开幕模式（年会倒计时）</h4>
+        <div class="kbd-row"><span>倒计时开始 / 暂停</span><kbd>空格</kbd></div>
+        <div class="kbd-row"><span>重置倒计时</span><kbd>R</kbd></div>
+        <div class="kbd-row"><span>自定义倒计时（指定时刻 / 时长）</span><kbd>T</kbd></div>
+        <div class="kbd-row"><span>放烟花</span><kbd>Y</kbd></div>
+        <div class="kbd-row"><span>隐藏 / 显示那排四个按钮</span><kbd>H</kbd></div>
+      </section>
+      <section>
+        <h4>📺 视频 / 其他</h4>
+        <div class="kbd-row"><span>视频全屏</span><kbd>Z</kbd></div>
+        <div class="kbd-row"><span>关闭视频 / 退出全屏</span><kbd>Esc</kbd></div>
+        <div class="kbd-row"><span>风俗 / 烟花</span><kbd>X / Y</kbd></div>
+        <div class="kbd-row"><span>自动对齐 / 字幕 / 图片</span><kbd>顶栏 🎛</kbd></div>
+      </section>
+      <section>
+        <h4>📋 节目表</h4>
+        <div class="kbd-row"><span>添加节目</span><kbd>A</kbd></div>
+        <div class="kbd-row"><span>绑定音乐 / 视频（先点选节目）</span><kbd>I</kbd></div>
+        <div class="kbd-row"><span>绑定歌词（先点选节目）</span><kbd>T</kbd></div>
+        <div class="kbd-row"><span>删除绑定的音乐 / 视频</span><kbd>Shift + I</kbd></div>
+        <div class="kbd-row"><span>删除绑定的歌词</span><kbd>Shift + T</kbd></div>
+        <div class="kbd-row"><span>上移 / 下移选中的节目</span><kbd>Alt + ↑ / ↓</kbd></div>
+        <div class="kbd-row"><span>删除选中的节目</span><kbd>Delete</kbd></div>
+        <div class="kbd-row"><span>重命名选中的节目</span><kbd>F2</kbd></div>
+        <div class="kbd-row"><span>拖动节目序号可排序 · 双击节目名改名</span><kbd>鼠标</kbd></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- 开幕模式：自定义年会倒计时 -->
+<div class="modal op-modal" id="opModal" aria-hidden="true">
+  <div class="modal-card op-card">
+    <div class="modal-head">
+      <h2>⏱ 自定义年会倒计时</h2>
+      <button class="win-btn close" id="opClose" title="关闭 (Esc)">✕</button>
+    </div>
+    <div class="op-form">
+      <div class="op-seg" id="opModeSeg">
+        <button class="op-seg-btn" data-kind="target">🎯 到指定时刻</button>
+        <button class="op-seg-btn" data-kind="duration">⏳ 计时时长</button>
+      </div>
+      <div class="op-field" id="opFieldTarget">
+        <label>年会开始时间</label>
+        <input type="datetime-local" id="opTargetInput" step="1" />
+        <small>倒计时到这个时刻自动“开幕”，到点会放烟花。</small>
+      </div>
+      <div class="op-field" id="opFieldDuration">
+        <label>倒计时时长</label>
+        <div class="op-dur">
+          <input type="number" id="opDurH" min="0" max="99" value="0" /> <span>时</span>
+          <input type="number" id="opDurM" min="0" max="59" value="10" /> <span>分</span>
+          <input type="number" id="opDurS" min="0" max="59" value="0" /> <span>秒</span>
+        </div>
+        <small>空格 开始 / 暂停，R 重置，设置会自动保存。</small>
+      </div>
+      <div class="op-actions">
+        <button class="op-btn" id="opCancel">取消</button>
+        <button class="op-btn primary" id="opSave">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
